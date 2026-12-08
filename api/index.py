@@ -29,7 +29,7 @@ def hash_password(password, algorithm='sha256'):
     elif algorithm == 'blake2s':
         return hashlib.blake2s(password_bytes).hexdigest()
     else:
-        raise ValueError("Algoritmo non supportato")
+        raise ValueError("Unsupported algorithm")
 
 
 def extract_passwords_from_files(files):
@@ -76,7 +76,7 @@ def save_stats(stats):
         with open(filename, "w") as f:
             json.dump(data, f, indent=4)
     except Exception as e:
-        print(f"Errore nel salvataggio: {e}")
+        print(f"Error saving stats: {e}")
 
 
 def generate(target_password, passwords, hash_algorithm):
@@ -130,7 +130,7 @@ def crack():
     files = request.files.getlist('file')
 
     if not password or not hash_algorithm or not files:
-        return "Input non valido", 400
+        return "Invalid input", 400
 
     password_list = extract_passwords_from_files(files)
     return Response(generate(password, password_list, hash_algorithm), content_type='text/event-stream')
@@ -168,7 +168,7 @@ def download_csv():
 
 
 
-    # Per Vercel
+    # For Vercel
     from mangum import Mangum
     handler = Mangum(app)
 

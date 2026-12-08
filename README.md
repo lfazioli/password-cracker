@@ -11,7 +11,7 @@ It mimics a "hacking terminal" effect for educational and entertainment purposes
 
 This project simulates the process of cracking a password, character by character, with animated output in a terminal-style interface.
 
-It was made in Italian 🇮🇹 and is purely visual — **it does not actually crack real passwords**.
+The interface is in English. This project is an educational simulation and does not access or attack real accounts.
 
 ## 🧪 Technologies Used
 
