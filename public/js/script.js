@@ -95,7 +95,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
 
     // Reset
     submitButton.disabled = true;
-    submitButton.textContent = 'Cracking in corso…';
+    submitButton.textContent = 'Cracking in progress…';
     resultBox.innerHTML = '';
     resultBox.classList.remove('not-found');
     progressBar.style.width = '0%';
@@ -103,8 +103,8 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
     tries = [];
     times = [];
     clearConsole();
-    logLine('> avvio simulazione — algoritmo ' + hashAlgorithm.toUpperCase());
-    logLine('> estrazione dizionario dai file caricati…');
+    logLine('> starting simulation — ' + hashAlgorithm.toUpperCase() + ' algorithm');
+    logLine('> extracting wordlist from uploaded files…');
 
     if (crackChart) crackChart.destroy();
     if (pieChart) pieChart.destroy();
@@ -132,7 +132,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
             reader.read().then(({ done, value }) => {
                 if (done) {
                     submitButton.disabled = false;
-                    submitButton.textContent = 'Avvia cracking';
+                    submitButton.textContent = 'Start cracking';
                     return;
                 }
 
@@ -145,7 +145,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
 
                         if (content.startsWith('progress:')) {
                             if (!loggedStart) {
-                                logLine('> confronto hash in corso…');
+                                logLine('> comparing hashes…');
                                 loggedStart = true;
                             }
                             const percent = content.split(':')[1];
@@ -156,7 +156,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
                             pieChart = new Chart(pieChartCanvas, {
                                 type: 'doughnut',
                                 data: {
-                                    labels: ['Completato', 'Rimanente'],
+                                    labels: ['Completed', 'Remaining'],
                                     datasets: [{
                                         data: [parseInt(percent), 100 - parseInt(percent)],
                                         backgroundColor: [CHART_COLORS.accent, 'rgba(139,147,165,0.15)'],
@@ -179,11 +179,11 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
                             if (stats.status === "found") {
                                 pieData = [100, 0];
                                 pieColors = [CHART_COLORS.accent, 'rgba(139,147,165,0.15)'];
-                                logLine('> password trovata dopo ' + stats.tries + ' tentativi', 'ok');
+                                logLine('> password found after ' + stats.tries + ' attempts', 'ok');
                             } else {
                                 pieData = [0, 100];
                                 pieColors = [CHART_COLORS.danger, 'rgba(139,147,165,0.15)'];
-                                logLine('> nessuna corrispondenza nel dizionario (' + stats.tries + ' tentativi)', 'warn');
+                                logLine('> no match in the wordlist (' + stats.tries + ' attempts)', 'warn');
                             }
 
                             progressBar.style.width = '100%';
@@ -193,7 +193,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
                             pieChart = new Chart(pieChartCanvas, {
                                 type: 'doughnut',
                                 data: {
-                                    labels: ['Completato', 'Rimanente'],
+                                    labels: ['Completed', 'Remaining'],
                                     datasets: [{
                                         data: pieData,
                                         backgroundColor: pieColors,
@@ -206,20 +206,20 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
                             if (stats.status === "found") {
                                 resultBox.classList.remove('not-found');
                                 resultBox.innerHTML = `
-                                    <strong>✓ Password trovata:</strong> ${stats.password}<br>
+                                    <strong>✓ Password found:</strong> ${stats.password}<br>
                                     Hash: ${stats.passwordc}<br>
-                                    Tentativi: ${stats.tries}<br>
-                                    Tempo totale: ${stats.total_time}s<br>
-                                    Tempo medio/tentativo: ${stats.avg_time}s
+                                    Attempts: ${stats.tries}<br>
+                                    Total time: ${stats.total_time}s<br>
+                                    Average time/attempt: ${stats.avg_time}s
                                 `;
                             } else {
                                 resultBox.classList.add('not-found');
                                 resultBox.innerHTML = `
-                                    <strong>✗ Password non trovata</strong><br>
-                                    Hash cercato: ${stats.passwordc}<br>
-                                    Tentativi: ${stats.tries}<br>
-                                    Tempo totale: ${stats.total_time}s<br>
-                                    Tempo medio/tentativo: ${stats.avg_time}s
+                                    <strong>✗ Password not found</strong><br>
+                                    Hash searched: ${stats.passwordc}<br>
+                                    Attempts: ${stats.tries}<br>
+                                    Total time: ${stats.total_time}s<br>
+                                    Average time/attempt: ${stats.avg_time}s
                                 `;
                             }
 
@@ -229,7 +229,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
                                 data: {
                                     labels: Array.from({ length: tries.length }, (_, i) => i + 1),
                                     datasets: [{
-                                        label: 'Tempo medio per tentativo',
+                                        label: 'Average time per attempt',
                                         data: times,
                                         borderColor: CHART_COLORS.accent,
                                         backgroundColor: CHART_COLORS.accentDim,
@@ -258,16 +258,16 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
 
         read();
     }).catch((error) => {
-        logLine('> errore: ' + error.message, 'warn');
+        logLine('> error: ' + error.message, 'warn');
         resultBox.classList.add('not-found');
-        resultBox.innerHTML = `<strong>Errore durante il cracking!</strong><br>Dettagli: ${error.message}`;
+        resultBox.innerHTML = `<strong>An error occurred while cracking!</strong><br>Details: ${error.message}`;
     }).finally(() => {
         submitButton.disabled = false;
-        submitButton.textContent = 'Avvia cracking';
+        submitButton.textContent = 'Start cracking';
     });
 });
 
-// Download da endpoint Flask
+// Download from Flask endpoints
 document.getElementById('downloadJSON').addEventListener('click', () => {
     window.location.href = '/download/json';
 });

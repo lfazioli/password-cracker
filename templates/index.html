@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Password Cracker — Simulazione</title>
+    <title>Password Cracker — Simulation</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -299,7 +299,7 @@ button {
 }
  
 .console:empty::before {
-  content: "In attesa di avvio6";
+  content: "Waiting to start...";
   color: var(--text-faint);
 }
  
@@ -485,24 +485,24 @@ canvas {
                 </span>
                 <div>
                     <h1>Password Cracker</h1>
-                    <p>attacco a dizionario — analisi tempo/tentativi</p>
+                    <p>dictionary attack — time/attempt analysis</p>
                 </div>
             </div>
-            <span class="badge">Solo simulazione</span>
+            <span class="badge">Simulation only</span>
         </header>
  
         <section class="panel">
-            <p class="panel-label">Parametri</p>
+            <p class="panel-label">Parameters</p>
             <form id="cracker-form">
  
                 <div class="field">
-                    <label for="password">Password da trovare</label>
-                    <input type="text" id="password" name="password" placeholder="es. superSegreta123" required autocomplete="off">
+                    <label for="password">Password to find</label>
+                    <input type="text" id="password" name="password" placeholder="e.g. superSecret123" required autocomplete="off">
                 </div>
  
                 <div class="field-row">
                     <div class="field">
-                        <label for="hash_algorithm">Algoritmo di hash</label>
+                        <label for="hash_algorithm">Hash algorithm</label>
                         <select id="hash_algorithm" name="hash_algorithm" required>
                             <option value="md5">MD5</option>
                             <option value="sha1">SHA1</option>
@@ -514,17 +514,17 @@ canvas {
                     </div>
  
                     <div class="field">
-                        <label for="file">Dizionario (.txt, .zip, .tar.gz)</label>
+                        <label for="file">Wordlist (.txt, .zip, .tar.gz)</label>
                         <div class="dropzone" id="dropzone">
                             <input type="file" id="file" name="file" multiple required>
-                            <div class="dz-title">Trascina i file qui o clicca per sceglierli</div>
+                            <div class="dz-title">Drop files here or click to browse</div>
                             <div class="dz-hint">.txt · .zip · .tar.gz</div>
                             <div class="dz-files" id="dz-files"></div>
                         </div>
                     </div>
                 </div>
  
-                <button type="submit" id="submitButton">Avvia cracking</button>
+                <button type="submit" id="submitButton">Start cracking</button>
             </form>
         </section>
  
@@ -534,7 +534,7 @@ canvas {
  
             <div class="progress-shell">
                 <div class="progress-meta">
-                    <span id="progress-label">Progresso</span>
+                    <span id="progress-label">Progress</span>
                     <span id="progress-percent">0%</span>
                 </div>
                 <div id="progress-bar"><div id="progress-fill"></div></div>
@@ -553,12 +553,12 @@ canvas {
         </section>
  
         <div class="box-download" style="display: none;">
-            <button id="downloadJSON">Scarica JSON</button>
-            <button id="downloadCSV">Scarica CSV</button>
+            <button id="downloadJSON">Download JSON</button>
+            <button id="downloadCSV">Download CSV</button>
         </div>
  
         <footer class="app-footer">
-            Nessuna password reale viene violata: l'hash e il dizionario restano nella richiesta corrente.
+            No real accounts are accessed: the hash and wordlist are only used in the current request.
         </footer>
     </div>
  
@@ -661,7 +661,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
  
     // Reset
     submitButton.disabled = true;
-    submitButton.textContent = 'Cracking in corso…';
+    submitButton.textContent = 'Cracking in progress…';
     resultBox.innerHTML = '';
     resultBox.classList.remove('not-found');
     progressBar.style.width = '0%';
@@ -669,8 +669,8 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
     tries = [];
     times = [];
     clearConsole();
-    logLine('> avvio simulazione — algoritmo ' + hashAlgorithm.toUpperCase());
-    logLine('> estrazione dizionario dai file caricati…');
+    logLine('> starting simulation — ' + hashAlgorithm.toUpperCase() + ' algorithm');
+    logLine('> extracting wordlist from uploaded files…');
  
     if (crackChart) crackChart.destroy();
     if (pieChart) pieChart.destroy();
@@ -698,7 +698,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
             reader.read().then(({ done, value }) => {
                 if (done) {
                     submitButton.disabled = false;
-                    submitButton.textContent = 'Avvia cracking';
+                    submitButton.textContent = 'Start cracking';
                     return;
                 }
  
@@ -711,7 +711,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
  
                         if (content.startsWith('progress:')) {
                             if (!loggedStart) {
-                                logLine('> confronto hash in corso…');
+                                logLine('> comparing hashes…');
                                 loggedStart = true;
                             }
                             const percent = content.split(':')[1];
@@ -722,7 +722,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
                             pieChart = new Chart(pieChartCanvas, {
                                 type: 'doughnut',
                                 data: {
-                                    labels: ['Completato', 'Rimanente'],
+                                    labels: ['Completed', 'Remaining'],
                                     datasets: [{
                                         data: [parseInt(percent), 100 - parseInt(percent)],
                                         backgroundColor: [CHART_COLORS.accent, 'rgba(139,147,165,0.15)'],
@@ -745,11 +745,11 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
                             if (stats.status === "found") {
                                 pieData = [100, 0];
                                 pieColors = [CHART_COLORS.accent, 'rgba(139,147,165,0.15)'];
-                                logLine('> password trovata dopo ' + stats.tries + ' tentativi', 'ok');
+                                logLine('> password found after ' + stats.tries + ' attempts', 'ok');
                             } else {
                                 pieData = [0, 100];
                                 pieColors = [CHART_COLORS.danger, 'rgba(139,147,165,0.15)'];
-                                logLine('> nessuna corrispondenza nel dizionario (' + stats.tries + ' tentativi)', 'warn');
+                                logLine('> no match in the wordlist (' + stats.tries + ' attempts)', 'warn');
                             }
  
                             progressBar.style.width = '100%';
@@ -759,7 +759,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
                             pieChart = new Chart(pieChartCanvas, {
                                 type: 'doughnut',
                                 data: {
-                                    labels: ['Completato', 'Rimanente'],
+                                    labels: ['Completed', 'Remaining'],
                                     datasets: [{
                                         data: pieData,
                                         backgroundColor: pieColors,
@@ -772,20 +772,20 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
                             if (stats.status === "found") {
                                 resultBox.classList.remove('not-found');
                                 resultBox.innerHTML = `
-                                    <strong>✓ Password trovata:</strong> ${stats.password}<br>
+                                    <strong>✓ Password found:</strong> ${stats.password}<br>
                                     Hash: ${stats.passwordc}<br>
-                                    Tentativi: ${stats.tries}<br>
-                                    Tempo totale: ${stats.total_time}s<br>
-                                    Tempo medio/tentativo: ${stats.avg_time}s
+                                    Attempts: ${stats.tries}<br>
+                                    Total time: ${stats.total_time}s<br>
+                                    Average time/attempt: ${stats.avg_time}s
                                 `;
                             } else {
                                 resultBox.classList.add('not-found');
                                 resultBox.innerHTML = `
-                                    <strong>✗ Password non trovata</strong><br>
-                                    Hash cercato: ${stats.passwordc}<br>
-                                    Tentativi: ${stats.tries}<br>
-                                    Tempo totale: ${stats.total_time}s<br>
-                                    Tempo medio/tentativo: ${stats.avg_time}s
+                                    <strong>✗ Password not found</strong><br>
+                                    Hash searched: ${stats.passwordc}<br>
+                                    Attempts: ${stats.tries}<br>
+                                    Total time: ${stats.total_time}s<br>
+                                    Average time/attempt: ${stats.avg_time}s
                                 `;
                             }
  
@@ -795,7 +795,7 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
                                 data: {
                                     labels: Array.from({ length: tries.length }, (_, i) => i + 1),
                                     datasets: [{
-                                        label: 'Tempo medio per tentativo',
+                                        label: 'Average time per attempt',
                                         data: times,
                                         borderColor: CHART_COLORS.accent,
                                         backgroundColor: CHART_COLORS.accentDim,
@@ -824,16 +824,16 @@ document.getElementById('cracker-form').addEventListener('submit', function (e) 
  
         read();
     }).catch((error) => {
-        logLine('> errore: ' + error.message, 'warn');
+        logLine('> error: ' + error.message, 'warn');
         resultBox.classList.add('not-found');
-        resultBox.innerHTML = `<strong>Errore durante il cracking!</strong><br>Dettagli: ${error.message}`;
+        resultBox.innerHTML = `<strong>An error occurred while cracking!</strong><br>Details: ${error.message}`;
     }).finally(() => {
         submitButton.disabled = false;
-        submitButton.textContent = 'Avvia cracking';
+        submitButton.textContent = 'Start cracking';
     });
 });
  
-// Download da endpoint Flask
+// Download from Flask endpoints
 document.getElementById('downloadJSON').addEventListener('click', () => {
     window.location.href = '/download/json';
 });
